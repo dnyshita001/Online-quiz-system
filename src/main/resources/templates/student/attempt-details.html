@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Attempt Details - QuizMaster</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-mortarboard-fill"></i> QuizMaster</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/student/dashboard}">Dashboard</a>
+                <a class="nav-link" th:href="@{/student/progress}">My Progress</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Attempt Details</h4>
+            </div>
+            <div class="card-body">
+                <h5 th:text="${attempt.quiz.title}">Quiz Title</h5>
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <strong>Score:</strong>
+                        <p th:text="${attempt.score} + ' / ' + ${attempt.totalPoints}">0 / 0</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Percentage:</strong>
+                        <p th:with="percentage=${attempt.totalPoints > 0 ? (attempt.score / attempt.totalPoints) * 100 : 0}">
+                            <span th:text="${#numbers.formatDecimal(percentage, 1, 1)} + '%'">0%</span>
+                        </p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Started:</strong>
+                        <p th:text="${#temporals.format(attempt.startTime, 'MMM dd, yyyy HH:mm')}">Date</p>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Status:</strong>
+                        <p>
+                            <span class="badge bg-success" th:if="${attempt.status == 'graded'}">Completed</span>
+                            <span class="badge bg-warning" th:if="${attempt.status == 'in_progress'}">In Progress</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Answer Review</h5>
+            </div>
+            <div class="card-body">
+                <div th:each="answer, iterStat : ${answers}" class="mb-4 pb-4 border-bottom">
+                    <h6>
+                        <span class="badge bg-secondary" th:text="'Q' + ${iterStat.count}">Q1</span>
+                        <span th:text="${answer.question.text}">Question</span>
+                    </h6>
+                    
+                    <div class="mt-2">
+                        <div th:if="${answer.isCorrect}" class="alert alert-success">
+                            <i class="bi bi-check-circle-fill"></i> <strong>Correct!</strong>
+                            <br>Your answer: <span th:text="${answer.chosenOption.text}">Option</span>
+                        </div>
+                        
+                        <div th:if="${!answer.isCorrect}" class="alert alert-danger">
+                            <i class="bi bi-x-circle-fill"></i> <strong>Incorrect</strong>
+                            <br>Your answer: <span th:text="${answer.chosenOption != null ? answer.chosenOption.text : 'No answer'}">Option</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a th:href="@{/student/progress}" class="btn btn-secondary mt-3">← Back to Progress</a>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container"><p class="mb-0">&copy; 2024 QuizMaster. All rights reserved.</p></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

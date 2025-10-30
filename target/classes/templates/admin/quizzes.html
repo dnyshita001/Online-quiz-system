@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Quizzes - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/admin/dashboard}"><i class="bi bi-shield-fill-check"></i> Admin Panel</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Manage Quizzes</h2>
+            <a th:href="@{/admin/quizzes/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Quiz
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Subcategory</th>
+                        <th>Questions</th>
+                        <th>Time Limit</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="quiz : ${quizzes}">
+                        <td th:text="${quiz.title}">Quiz Title</td>
+                        <td th:text="${quiz.subcategory.category.title}">Category</td>
+                        <td th:text="${quiz.subcategory.title}">Subcategory</td>
+                        <td th:text="${quiz.totalQuestions}">0</td>
+                        <td>
+                            <span th:if="${quiz.timeLimitMinutes != null}" th:text="${quiz.timeLimitMinutes} + ' min'">0</span>
+                            <span th:if="${quiz.timeLimitMinutes == null}">No limit</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/quizzes/{id}/questions(id=${quiz.id})}" class="btn btn-sm btn-primary">Questions</a>
+                            <a th:href="@{/admin/quizzes/edit/{id}(id=${quiz.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                            <a th:href="@{/admin/quizzes/{id}/results(id=${quiz.id})}" class="btn btn-sm btn-info">Results</a>
+                            <a th:href="@{/admin/quizzes/delete/{id}(id=${quiz.id})}" 
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this quiz and all its questions?')">Delete</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

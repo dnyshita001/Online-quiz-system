@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - QuizMaster</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-shield-fill-check"></i> QuizMaster Admin</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/admin/dashboard}">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/categories}">Categories</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/quizzes}">Quizzes</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/students/progress}">Students</a></li>
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="nav-link btn btn-link text-white-50">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <h2>Admin Dashboard</h2>
+        <p class="text-muted">Manage quizzes, categories, and monitor student progress</p>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 my-4">
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-folder text-primary" style="font-size: 2.5rem;"></i>
+                        <h3 class="mt-2" th:text="${#lists.size(categories)}">0</h3>
+                        <p class="text-muted mb-0">Categories</p>
+                        <a th:href="@{/admin/categories}" class="btn btn-sm btn-outline-primary mt-2">Manage</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-clipboard-check text-success" style="font-size: 2.5rem;"></i>
+                        <h3 class="mt-2" th:text="${#lists.size(quizzes)}">0</h3>
+                        <p class="text-muted mb-0">Quizzes</p>
+                        <a th:href="@{/admin/quizzes}" class="btn btn-sm btn-outline-success mt-2">Manage</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-people text-info" style="font-size: 2.5rem;"></i>
+                        <h3 class="mt-2" th:text="${#lists.size(students)}">0</h3>
+                        <p class="text-muted mb-0">Students</p>
+                        <a th:href="@{/admin/students/progress}" class="btn btn-sm btn-outline-info mt-2">View</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body">
+                        <i class="bi bi-gear text-warning" style="font-size: 2.5rem;"></i>
+                        <h3 class="mt-2">Quick</h3>
+                        <p class="text-muted mb-0">Actions</p>
+                        <a th:href="@{/admin/quizzes/new}" class="btn btn-sm btn-warning mt-2 text-white">New Quiz</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Quizzes -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h4>Recent Quizzes</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Questions</th>
+                                <th>Time Limit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="quiz : ${quizzes}">
+                                <td th:text="${quiz.title}">Quiz Title</td>
+                                <td th:text="${quiz.subcategory?.category?.title} ?: 'N/A'">Category</td>
+                                <td th:text="${quiz.totalQuestions}">0</td>
+                                <td>
+                                    <span th:if="${quiz.timeLimitMinutes != null}" th:text="${quiz.timeLimitMinutes} + ' min'">0 min</span>
+                                    <span th:if="${quiz.timeLimitMinutes == null}">No limit</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a th:href="@{/admin/quizzes/{id}/questions(id=${quiz.id})}" class="btn btn-sm btn-primary">Questions</a>
+                                        <a th:href="@{/admin/quizzes/edit/{id}(id=${quiz.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                                        <a th:href="@{/admin/quizzes/{id}/results(id=${quiz.id})}" class="btn btn-sm btn-info text-white">Results</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container"><p class="mb-0">&copy; 2024 QuizMaster. All rights reserved.</p></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
